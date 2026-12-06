@@ -4,6 +4,11 @@ Aplicação web interativa em formato de totem/galeria para exibição, cadastro
 
 Projeto desenvolvido durante a **Maratona de Inovação Senac**, conquistando o **3º lugar**.
 
+## Arquitetura
+
+- **Cliente-Servidor Local**: servidor HTTP em Node.js (`servidor.js`) servindo a interface web estática (HTML, CSS e JavaScript puro) e endpoints locais para envio e listagem de fotos.
+- **Integração Mobile**: geração de QR Code para upload de fotos diretamente pelo celular na rede local ou via túnel (ngrok).
+
 ## Como executar
 
 1. Instale as dependências:
