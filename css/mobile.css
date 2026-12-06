@@ -1,0 +1,75 @@
+/* Estilos exclusivos para dispositivos moveis */
+@media (max-width: 768px) {
+  header {
+    padding: 16px;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .header-acoes {
+    width: 100%;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .header-acoes button {
+    flex: 1 1 auto;
+    justify-content: center;
+  }
+
+  .filtros {
+    padding: 12px 16px;
+    gap: 8px;
+    overflow-x: auto;
+    flex-wrap: nowrap;
+  }
+
+  .galeria {
+    padding: 16px;
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+
+  .modal-box,
+  .modal-ver {
+    width: 95%;
+    max-width: 95%;
+    margin: 12px auto;
+  }
+
+  .modal-ver-info {
+    padding: 18px 16px;
+  }
+
+  .tipo-opcoes {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .tipo-radio {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .tipo-box {
+    width: 100%;
+    box-sizing: border-box;
+  }
+
+  .db-kpis {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+  }
+
+  #modal-dashboard .db-box {
+    width: 96%;
+    padding: 16px;
+  }
+
+  #modal-dashboard [style*="grid-template-columns"] {
+    grid-template-columns: 1fr !important;
+  }
+}

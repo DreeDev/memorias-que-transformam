@@ -1,0 +1,20 @@
+# Dependencias e runtimes locais
+node_modules/
+node-v*/
+__pycache__/
+*.pyc
+
+# Binarios e executaveis compilados
+*.exe
+
+# Dados locais, uploads e documentos internos/sensiveis
+uploads/
+data/
+docs/
+.env
+*.env
+
+# Logs e arquivos temporarios
+*.log
+.DS_Store
+Thumbs.db

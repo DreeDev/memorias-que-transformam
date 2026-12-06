@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Enviar Foto - Memórias que Transformam</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/style.css">
+<style>
+  body { padding: 20px; background-color: #f9fafb; font-family: 'DM Sans', sans-serif; }
+  .mobile-container { background: #fff; padding: 20px; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); }
+  h2 { font-family: 'Playfair Display', serif; color: #111827; }
+  .campo { margin-bottom: 15px; }
+  .campo label { display: block; margin-bottom: 5px; font-weight: 500; font-size: 14px; }
+  .campo input[type="text"], .campo textarea { width: 100%; padding: 10px; border: 1px solid #d1d5db; border-radius: 4px; box-sizing: border-box; }
+  .campo textarea { resize: vertical; min-height: 80px; }
+  .btn-salvar { width: 100%; padding: 12px; font-size: 16px; border: none; border-radius: 4px; background: #E8530A; color: white; cursor: pointer; font-weight: bold; }
+  .termo-lgpd { font-size: 12px; color: #4b5563; margin-bottom: 15px; display: flex; align-items: start; gap: 8px; }
+  .termo-lgpd input { margin-top: 3px; }
+  .status { text-align: center; margin-top: 15px; font-weight: bold; display: none; }
+</style>
+</head>
+<body>
+  <div class="mobile-container">
+    <h2>Enviar Memória</h2>
+    <p style="font-size: 14px; color: #6b7280; margin-bottom: 20px;">Envie uma foto para o acervo.</p>
+    
+    <div class="campo">
+      <label>Título</label>
+      <input type="text" id="m-titulo" placeholder="Ex: Bastidores 2024">
+    </div>
+    <div class="campo">
+      <label>Evento / Categoria</label>
+      <select id="m-evento" style="width: 100%; padding: 10px; border: 1px solid #d1d5db; border-radius: 4px; box-sizing: border-box; font-size: 14px; background: #fff;">
+        <option value="">Carregando eventos...</option>
+      </select>
+    </div>
+    <div class="campo" id="campo-novo-evento" style="display:none;">
+      <label>Nome do Novo Evento</label>
+      <input type="text" id="m-evento-novo" placeholder="Digite o nome do novo evento">
+    </div>
+    <div class="campo">
+      <label>Relato</label>
+      <textarea id="m-desc" placeholder="Conte mais sobre essa memória..."></textarea>
+    </div>
+    <div class="campo">
+      <label>Data</label>
+      <input type="date" id="m-data" style="width: 100%; padding: 10px; border: 1px solid #d1d5db; border-radius: 4px; box-sizing: border-box;">
+    </div>
+    <div class="campo">
+      <label>Foto</label>
+      <input type="file" id="m-foto" accept="image/*">
+    </div>
+    <div class="termo-lgpd">
+      <input type="checkbox" id="m-lgpd">
+      <label for="m-lgpd">Autorizo o uso desta imagem para fins institucionais conforme a LGPD.</label>
+    </div>
+    
+    <button class="btn-salvar" id="btn-enviar" onclick="enviarFoto()">Enviar Foto</button>
+    <div id="status" class="status"></div>
+  </div>
+
+<script>
+  document.getElementById('m-data').valueAsDate = new Date();
+
+  async function carregarEventos() {
+    try {
+      const res = await fetch('/api/eventos');
+      if (res.ok) {
+        const eventos = await res.json();
+        const select = document.getElementById('m-evento');
+        select.innerHTML = '<option value="">Selecione um evento existente...</option>';
+        eventos.forEach(evento => {
+          const option = document.createElement('option');
+          option.value = evento;
+          option.textContent = evento.charAt(0).toUpperCase() + evento.slice(1);
+          select.appendChild(option);
+        });
+        // Opção para criar novo evento
+        const optNovo = document.createElement('option');
+        optNovo.value = '__novo__';
+        optNovo.textContent = '➕ Criar novo evento...';
+        select.appendChild(optNovo);
+      }
+    } catch (err) {
+      console.error('Erro ao carregar eventos', err);
+      const select = document.getElementById('m-evento');
+      select.innerHTML = '<option value="">Erro ao carregar - digite manualmente</option>';
+    }
+  }
+
+  // Mostrar/esconder campo de novo evento
+  document.getElementById('m-evento').addEventListener('change', function() {
+    const campoNovo = document.getElementById('campo-novo-evento');
+    if (this.value === '__novo__') {
+      campoNovo.style.display = 'block';
+      document.getElementById('m-evento-novo').focus();
+    } else {
+      campoNovo.style.display = 'none';
+    }
+  });
+
+  carregarEventos();
+
+  async function enviarFoto() {
+    const titulo = document.getElementById('m-titulo').value.trim();
+    const selectEvento = document.getElementById('m-evento').value;
+    let evento;
+    if (selectEvento === '__novo__') {
+      evento = document.getElementById('m-evento-novo').value.trim().toLowerCase();
+    } else {
+      evento = selectEvento.trim().toLowerCase();
+    }
+    const desc = document.getElementById('m-desc').value.trim();
+    const data = document.getElementById('m-data').value;
+    const file = document.getElementById('m-foto').files[0];
+    const lgpd = document.getElementById('m-lgpd').checked;
+    const statusDiv = document.getElementById('status');
+
+    if (!titulo || !evento || !desc || !file) {
+      if (!evento) {
+        alert("Selecione um evento existente ou crie um novo.");
+      } else {
+        alert("Preencha todos os campos e selecione uma foto.");
+      }
+      return;
+    }
+    if (!lgpd) {
+      alert("Você precisa aceitar os termos da LGPD.");
+      return;
+    }
+
+    const reader = new FileReader();
+    reader.onload = async (e) => {
+      const base64 = e.target.result;
+
+      statusDiv.style.display = 'block';
+      statusDiv.style.color = '#E8530A';
+      statusDiv.textContent = 'Enviando...';
+      document.getElementById('btn-enviar').disabled = true;
+
+      try {
+        const payload = {
+          titulo,
+          evento,
+          desc,
+          data,
+          fotoBase64: base64
+        };
+
+        const res = await fetch('/upload', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+
+        if (res.ok) {
+          statusDiv.style.color = 'green';
+          statusDiv.textContent = 'Foto enviada com sucesso! Aguarde a aprovação do administrador para visualizá-la na galeria.';
+          document.getElementById('m-titulo').value = '';
+          document.getElementById('m-evento').value = '';
+          document.getElementById('m-evento-novo').value = '';
+          document.getElementById('campo-novo-evento').style.display = 'none';
+          document.getElementById('m-desc').value = '';
+          document.getElementById('m-foto').value = '';
+          document.getElementById('m-lgpd').checked = false;
+          // Recarrega lista de eventos (caso tenha criado um novo)
+          carregarEventos();
+        } else {
+          statusDiv.style.color = 'red';
+          statusDiv.textContent = 'Erro ao enviar foto.';
+        }
+      } catch (err) {
+        statusDiv.style.color = 'red';
+        statusDiv.textContent = 'Erro de conexão.';
+      } finally {
+        document.getElementById('btn-enviar').disabled = false;
+      }
+    };
+    reader.readAsDataURL(file);
+  }
+</script>
+</body>
+</html>

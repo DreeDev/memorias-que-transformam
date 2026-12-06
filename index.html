@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Memórias que Transformam</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/mobile.css">
+<!-- Chart.js e jsPDF -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+  <div class="header-top">
+    <div class="logo-area">
+      <h1>Memórias que <span>Transformam</span></h1>
+      <p>Arquivo Visual</p>
+    </div>
+    <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+      <button class="btn-add" onclick="abrirPendentes()" style="background-color: #555;" id="btn-pendentes">
+        <span>🔔</span> Pendentes (<span id="qtd-pendentes">0</span>)
+      </button>
+      <button class="btn-add" onclick="conectarCelular()" style="background-color: #333;">
+        <span>📱</span> Conectar Celular
+      </button>
+      <button class="btn-add" onclick="abrirDashboard()" style="background-color: #163f6b;">
+        <span>📊</span> Dashboard
+      </button>
+      <button class="btn-add" onclick="abrirModal()">
+        <span>+</span> Adicionar Memória
+      </button>
+    </div>
+  </div>
+</header>
+
+<!-- CONTADORES -->
+<section class="contador" id="contadores">
+  <div class="stat">
+    <span class="num" id="total-fotos">0</span>
+    <span class="label">Memórias</span>
+  </div>
+  <div class="stat">
+    <span class="num" id="total-eventos">0</span>
+    <span class="label">Eventos</span>
+  </div>
+</section>
+
+<div class="linha-ouro"></div>
+
+<!-- FILTROS -->
+<nav class="filtros" id="filtros">
+  <button class="filtro-btn ativo" onclick="filtrar('todos', this)">Todos</button>
+</nav>
+
+<!-- GALERIA -->
+<main class="galeria-container">
+  <p class="galeria-titulo">Acervo - <span id="qtd-exibindo">0</span> registros</p>
+  <section class="galeria" id="galeria"></section>
+</main>
+
+<!-- MODAL ADICIONAR -->
+<div class="overlay" id="overlay-add">
+  <div class="modal">
+    <h2>Nova Memória</h2>
+    <p class="sub">Arquivo Visual do Teatro</p>
+
+    <div class="campo">
+      <label>Título da Memória</label>
+      <input type="text" id="inp-titulo" placeholder="Ex: Ensaio Geral - Ato II">
+    </div>
+
+    <div class="campo">
+      <label>Tipo de Publicação</label>
+      <div class="tipo-opcoes">
+        <label class="tipo-radio">
+          <input type="radio" name="tipo-pub" id="tipo-institucional" value="institucional" checked>
+          <span class="tipo-box">
+            <img src="assets/icon/selo_oficial.png" alt="Acervo Oficial" class="tipo-selo">
+            <strong>Acervo Oficial</strong>
+            <small>Conteúdo da instituição</small>
+          </span>
+        </label>
+        <label class="tipo-radio">
+          <input type="radio" name="tipo-pub" id="tipo-comunidade" value="comunidade">
+          <span class="tipo-box">
+            <img src="assets/icon/selo_comunidade.png" alt="Memória Compartilhada" class="tipo-selo">
+            <strong>Memória Compartilhada</strong>
+            <small>Enviado pela comunidade</small>
+          </span>
+        </label>
+      </div>
+    </div>
+
+    <div class="campo">
+      <label>Evento / Categoria</label>
+      <input type="text" id="inp-evento" list="eventos-list-desk" placeholder="Ex: Espetáculo 2024, Oficina, Bastidores...">
+      <datalist id="eventos-list-desk"></datalist>
+    </div>
+
+    <div class="campo">
+      <label>Descrição</label>
+      <textarea id="inp-desc" placeholder="Conte o contexto dessa memória..."></textarea>
+    </div>
+
+    <div class="campo">
+      <label>Data do Registro</label>
+      <input type="date" id="inp-data">
+    </div>
+
+    <div class="campo">
+      <label>Fotografia</label>
+      <div class="upload-area" id="upload-area">
+        <input type="file" id="inp-foto" accept="image/*" onchange="previewFoto(event)">
+        <div class="icone-up">📷</div>
+        <p>Clique ou arraste a foto aqui</p>
+        <small>JPG, PNG, WEBP</small>
+      </div>
+      <img id="preview-img" alt="preview">
+      <button id="btn-alterar-foto" onclick="alterarFoto()"
+        style="display:none;width:100%;margin-top:8px;padding:10px;
+               background:none;border:1px dashed #d1d5db;color:#6b7280;
+               font-family:inherit;font-size:12px;cursor:pointer;
+               transition:all 0.2s;"
+        onmouseover="this.style.borderColor='#E8530A';this.style.color='#E8530A'"
+        onmouseout="this.style.borderColor='#d1d5db';this.style.color='#6b7280'">
+        📷 Alterar foto
+      </button>
+    </div>
+
+    <!-- TERMO LGPD -->
+    <div class="termo-lgpd">
+      <label class="termo-label">
+        <input type="checkbox" id="chk-lgpd">
+        <span>
+          Declaro que tenho total autorização para enviar esta imagem e que os direitos de uso foram concedidos. 
+          Estou ciente de que o envio está em conformidade com a 
+          <strong>Lei nº 13.709/2018 (LGPD)</strong> e que os dados serão utilizados 
+          exclusivamente para fins de exibicao na galeria.
+        </span>
+      </label>
+    </div>
+
+    <div class="modal-btns">
+      <button class="btn-salvar" onclick="salvar()">Salvar Memória</button>
+      <button class="btn-cancelar" onclick="fecharModal()">Cancelar</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL VISUALIZAR -->
+<div class="overlay overlay-ver" id="overlay-ver" onclick="fecharVer(event)" style="position:fixed;">
+  <div class="modal-ver" id="modal-ver">
+    <button onclick="fecharVerBtn()" style="position:absolute;top:14px;right:16px;background:rgba(0,0,0,0.5);color:white;border:none;border-radius:50%;width:34px;height:34px;font-size:16px;cursor:pointer;z-index:10;display:flex;align-items:center;justify-content:center;">✕</button>
+    <img id="ver-img" src="" alt="">
+    <div class="modal-ver-info">
+      <p class="modal-ver-evento" id="ver-evento"></p>
+      <h2 class="modal-ver-titulo" id="ver-titulo"></h2>
+      <p class="modal-ver-desc" id="ver-desc"></p>
+      <p class="modal-ver-data" id="ver-data"></p>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL QR CODE -->
+<div class="overlay" id="overlay-qr">
+  <div class="modal" style="text-align: center;">
+    <h2>Conectar Celular</h2>
+    <p class="sub">Aponte a câmera do seu celular para o QR Code abaixo</p>
+    <img id="qr-img" src="" alt="QR Code" style="margin: 20px auto; max-width: 200px; display: block;">
+    <p style="font-size: 14px; color: #666; margin-bottom: 20px;">Você precisa estar na mesma rede Wi-Fi que este computador.</p>
+    <div class="modal-btns">
+      <button class="btn-cancelar" onclick="fecharQR()">Fechar</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL ACEITAR FOTO MOBILE -->
+<div class="overlay" id="overlay-aceitar-foto">
+  <div class="modal" style="text-align: center;">
+    <h2>Foto Recebida!</h2>
+    <p class="sub">Um celular acabou de enviar esta foto. Deseja utilizá-la?</p>
+    <img id="img-recebida" src="" alt="Foto recebida" style="max-width: 100%; max-height: 300px; margin: 15px auto; display: block; border-radius: 8px; object-fit: contain;">
+    <div class="modal-btns">
+      <button class="btn-salvar" onclick="aceitarFotoMobile()">Aceitar Foto</button>
+      <button class="btn-cancelar" onclick="recusarFotoMobile()">Recusar</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL PENDENTES -->
+<div class="overlay" id="overlay-pendentes" style="overflow-y:auto; align-items:flex-start; padding:20px;">
+  <div class="modal" style="max-width:800px; width:100%; padding:28px; margin:auto;">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px;">
+      <h2>🔔 Envios Pendentes</h2>
+      <button onclick="fecharPendentes()" class="btn-cancelar">✕ Fechar</button>
+    </div>
+    <div id="lista-pendentes" style="display:flex; flex-direction:column; gap:15px;">
+       <!-- Pendentes irão aqui -->
+    </div>
+  </div>
+</div>
+
+<!-- MODAL DASHBOARD -->
+<div class="overlay" id="overlay-dashboard" style="overflow-y:auto; align-items:flex-start; padding:20px;">
+  <div class="modal" style="max-width:680px; width:100%; padding:28px; margin:auto;">
+
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px; flex-wrap:wrap; gap:10px;">
+      <div>
+        <h2 style="font-family:'Playfair Display',serif; font-size:22px;">📊 Dashboard</h2>
+        <p class="sub">Acervo - Memórias que Transformam</p>
+      </div>
+      <div style="display:flex; gap:10px;">
+        <button id="btn-gerar-pdf" onclick="gerarRelatorioPDF()"
+          style="background:var(--laranja);color:#fff;border:none;padding:11px 20px;
+                 font-family:'DM Sans',sans-serif;font-size:12px;font-weight:600;
+                 letter-spacing:1px;text-transform:uppercase;cursor:pointer;
+                 border-radius:4px;transition:opacity 0.2s;"
+          onmouseover="this.style.opacity='0.82'"
+          onmouseout="this.style.opacity='1'">📄 Gerar PDF</button>
+        <button onclick="fecharDashboard()" class="btn-cancelar">✕ Fechar</button>
+      </div>
+    </div>
+
+    <!-- 6 KPIs -->
+    <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin-bottom:22px;">
+      <div class="db-kpi">
+        <span class="db-kpi-num" id="db-total">0</span>
+        <span class="db-kpi-label">Total Memórias</span>
+      </div>
+      <div class="db-kpi">
+        <span class="db-kpi-num" id="db-oficiais">0</span>
+        <span class="db-kpi-label">Oficiais</span>
+      </div>
+      <div class="db-kpi" style="border-top-color:var(--laranja);">
+        <span class="db-kpi-num" id="db-comunidade">0</span>
+        <span class="db-kpi-label">Comunidade</span>
+      </div>
+      <div class="db-kpi" style="border-top-color:#22c55e;">
+        <span class="db-kpi-num" id="db-mobile">0</span>
+        <span class="db-kpi-label">Via Celular</span>
+      </div>
+      <div class="db-kpi" style="border-top-color:#8b5cf6;">
+        <span class="db-kpi-num" id="db-views">0</span>
+        <span class="db-kpi-label">Visualizações</span>
+      </div>
+      <div class="db-kpi" style="border-top-color:#ec4899;">
+        <span class="db-kpi-num" id="db-engajamento">0%</span>
+        <span class="db-kpi-label">Engajamento</span>
+      </div>
+    </div>
+
+    <div style="display:grid; grid-template-columns:minmax(0, 1fr) minmax(0, 1fr); gap:20px;">
+      <!-- 1 Grafico -->
+      <div class="db-chart-box" style="margin-bottom:0;">
+        <p class="db-chart-title">Memórias por Categoria</p>
+        <canvas id="chart-eventos" height="160"></canvas>
+      </div>
+
+      <!-- Mais Visitadas -->
+      <div class="db-chart-box" style="margin-bottom:0;">
+        <p class="db-chart-title">🔥 Mais Visitadas</p>
+        <div id="lista-top-memorias" style="display:flex; flex-direction:column; gap:10px; margin-top:10px;">
+          <!-- Items will be injected here -->
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script src="js/script.js"></script>
+<script src="js/dashboard.js"></script>
+<script>
+  document.getElementById('overlay-dashboard').addEventListener('click', function(e) {
+    if (e.target === this) fecharDashboard();
+  });
+</script>
+</body>
+</html>
